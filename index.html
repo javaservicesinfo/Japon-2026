@@ -1,0 +1,842 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#111827">
+  <title>Voyage Japon — 9 au 28 juin</title>
+  <style>
+    :root{
+      --bg:#0b1020;
+      --card:#151d33;
+      --card2:#1d2945;
+      --text:#f8fafc;
+      --muted:#a7b1c8;
+      --line:rgba(255,255,255,.12);
+      --pink:#f472b6;
+      --blue:#38bdf8;
+      --gold:#fbbf24;
+      --green:#34d399;
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0;
+      font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;
+      background:linear-gradient(145deg,#070b15,#101827 55%,#21152b);
+      color:var(--text);
+      padding-bottom:90px;
+    }
+    a{color:inherit}
+    header{
+      position:sticky;
+      top:0;
+      z-index:20;
+      background:rgba(11,16,32,.92);
+      backdrop-filter:blur(14px);
+      border-bottom:1px solid var(--line);
+    }
+    .hero{padding:16px;max-width:1100px;margin:auto}
+    .kicker{
+      color:var(--blue);
+      font-size:12px;
+      font-weight:900;
+      letter-spacing:.08em;
+      text-transform:uppercase;
+    }
+    h1{font-size:25px;margin:6px 0}
+    .sub{color:var(--muted);line-height:1.4;font-size:14px}
+    nav{
+      display:flex;
+      gap:8px;
+      overflow:auto;
+      padding:0 16px 12px;
+      max-width:1100px;
+      margin:auto;
+    }
+    .tab{
+      border:1px solid var(--line);
+      background:rgba(255,255,255,.06);
+      color:var(--text);
+      padding:10px 13px;
+      border-radius:999px;
+      font-weight:800;
+      white-space:nowrap;
+    }
+    .tab.active{
+      background:linear-gradient(135deg,var(--pink),#8b5cf6);
+      border-color:transparent;
+    }
+    main{max-width:1100px;margin:auto;padding:14px}
+    .card{
+      background:rgba(21,29,51,.94);
+      border:1px solid var(--line);
+      border-radius:20px;
+      padding:15px;
+      margin-bottom:14px;
+      box-shadow:0 10px 25px rgba(0,0,0,.22);
+    }
+    .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:14px}
+    .day{border-left:5px solid var(--pink)}
+    h2{font-size:22px;margin:8px 0 12px}
+    h3{font-size:16px;margin:0 0 8px}
+    .pill{
+      display:inline-flex;
+      padding:5px 9px;
+      border-radius:999px;
+      background:rgba(255,255,255,.08);
+      border:1px solid var(--line);
+      color:#e5e7eb;
+      font-size:12px;
+      margin:2px;
+      font-weight:750;
+    }
+    .muted{color:var(--muted)}
+    .money{color:#fde68a;font-weight:950}
+    .total{font-size:28px;color:#fde68a;font-weight:950}
+    .section{
+      background:rgba(255,255,255,.045);
+      border:1px solid rgba(255,255,255,.07);
+      border-radius:15px;
+      padding:11px;
+      margin:10px 0;
+    }
+    .check{
+      display:flex;
+      gap:9px;
+      align-items:flex-start;
+      margin:8px 0;
+      line-height:1.35;
+    }
+    input[type=checkbox]{
+      transform:scale(1.15);
+      accent-color:#f472b6;
+      margin-top:2px;
+    }
+    .map{
+      display:inline-flex;
+      align-items:center;
+      gap:6px;
+      padding:8px 10px;
+      border-radius:11px;
+      background:rgba(56,189,248,.13);
+      border:1px solid rgba(56,189,248,.28);
+      text-decoration:none;
+      margin:4px 5px 4px 0;
+      font-weight:800;
+      font-size:13px;
+    }
+    table{width:100%;border-collapse:collapse;font-size:14px}
+    th,td{text-align:left;vertical-align:top;border-bottom:1px solid var(--line);padding:10px}
+    th{color:#cbd5e1}
+    .warn{background:rgba(251,191,36,.12);border-color:rgba(251,191,36,.35)}
+    .reset{
+      position:fixed;
+      right:14px;
+      bottom:14px;
+      border:0;
+      border-radius:999px;
+      background:#fff;
+      color:#111827;
+      font-weight:950;
+      padding:13px 16px;
+      box-shadow:0 12px 30px rgba(0,0,0,.35);
+    }
+    @media(max-width:640px){
+      h1{font-size:22px}
+      main{padding:10px}
+      .card{border-radius:17px}
+      th,td{font-size:12px;padding:8px}
+    }
+  </style>
+</head>
+<body>
+<header>
+  <div class="hero">
+    <div class="kicker">🇯🇵 Japon 9–28 juin • guide offline</div>
+    <h1>Voyage Japon — itinéraire jour par jour</h1>
+    <div class="sub">
+      Programme optimisé pour perdre le moins de temps possible, garder du temps libre, et mélanger Japon traditionnel, food, spots photos, quartiers geek et petites découvertes.
+    </div>
+  </div>
+  <nav id="tabs"></nav>
+</header>
+
+<main id="app"></main>
+<button class="reset" onclick="resetProgress()">↻ Reset</button>
+
+<script>
+const RATE = 185;
+
+const hotels = [
+  {city:"Tokyo / Kanda", dates:"9–12 juin", nights:3, name:"Tosei Hotel Cocone Kanda", eur:251.91},
+  {city:"Kyoto / Shijo", dates:"12–16 juin", nights:4, name:"Agora Kyoto Shijo", eur:226.59},
+  {city:"Osaka / Shin-Osaka", dates:"16–18 juin", nights:2, name:"karaksa hotel grande Shin-Osaka Tower", eur:123.80},
+  {city:"Hiroshima", dates:"18–20 juin", nights:2, name:"KOKO HOTEL Hiroshima Ekimae", eur:105.06},
+  {city:"Miyajima", dates:"20–21 juin", nights:1, name:"Miyajima Grand Hotel Arimoto", eur:531.03},
+  {city:"Kanazawa", dates:"21–23 juin", nights:2, name:"SOKI Kanazawa", eur:121.07},
+  {city:"Hakone", dates:"23–24 juin", nights:1, name:"Hakone Onsen Ryokan Yaeikan", eur:316.16, note:"petit-déjeuner seulement"},
+  {city:"Tokyo / Asakusa", dates:"24–28 juin", nights:4, name:"HOTEL AMANEK Asakusa Sakurabashi", eur:235.42}
+];
+
+const trains = [
+  {date:"12 juin", route:"Tokyo → Kyoto", option:"Shinkansen simple", duration:"± 2h15", yen:14000},
+  {date:"16 juin", route:"Kyoto → Osaka", option:"Train local rapide", duration:"± 30 min", yen:600},
+  {date:"18 juin", route:"Osaka → Hiroshima", option:"Shinkansen simple", duration:"± 1h30", yen:11000},
+  {date:"20 juin", route:"Hiroshima → Miyajima", option:"Train + ferry", duration:"± 1h", yen:800},
+  {date:"21 juin", route:"Miyajima/Hiroshima → Kanazawa", option:"Longue distance via Kyoto/Osaka", duration:"± 5h", yen:19000},
+  {date:"23 juin", route:"Kanazawa → Hakone/Odawara", option:"Shinkansen + correspondances", duration:"± 4h30", yen:17000},
+  {date:"24 juin", route:"Hakone → Tokyo", option:"Via Odawara ou Romancecar", duration:"± 1h30–2h", yen:2500},
+  {date:"27 juin", route:"Tokyo → Kamakura → Tokyo", option:"JR local", duration:"± 1h par trajet", yen:2000}
+];
+
+const restaurants = [
+  ["Menya Kokoro","Tokyo","ramen sans bouillon / mazesoba",1500],
+  ["Gyukatsu Kyoto Katsugyu","Kyoto","viande / gyukatsu",2800],
+  ["Menchirashi","Tokyo","nouille carbo",2000],
+  ["Gion Tanto","Kyoto","okonomiyaki",2500],
+  ["Miyoshi Sushi","Tokyo","sushi / omakase à réserver",18000],
+  ["Rokurinsha","Tokyo","tsukemen / ramen",1600],
+  ["Shake Shack","Osaka","smash burger",2200],
+  ["Izumo","Tokyo","unagi tamago rice bowl",3500],
+  ["Vermillion Cafe","Kyoto","café près Fushimi Inari",1600],
+  ["Sushiro","Tokyo","sushi à tapis roulant",2500],
+  ["Cafe Yoridokoro","Kamakura","breakfast devant le train",1800],
+  ["Udon Shin","Tokyo / Shibuya","udon carbo",2300],
+  ["Salmon Labo Namba","Osaka","bol de saumon",3000],
+  ["Chikura Meshi","Tokyo","poisson",2800],
+  ["CoCo Ichibanya Curry","Tokyo","curry japonais",1400],
+  ["Seika-do","Nishio","dango / sucré",900],
+  ["Sushi Ishimatsu","Kyoto","sushi",4500],
+  ["Hirobun","Kyoto","nouilles froides, beau cadre",3500],
+  ["Udon Shiki","Kyoto","udon carbo",2000],
+  ["Shogun Pizza","Tokyo / Shibuya","pizza",3000],
+  ["Tsukiji Fish Market","Tokyo","street food / mochi",3500],
+  ["Ichiran","Tokyo","ramen",1600],
+  ["Hagesoba / Ramen Kokoro Ueno","Tokyo","ramen",1600],
+  ["Wagyu Idaten","Osaka","viande / wagyu",2600],
+  ["Uchida","Osaka","wagyu",5500],
+  ["Steak Danshaku","Kanazawa","steakhouse",4500],
+  ["Hidden Gem Kanazawa","Kanazawa","wagyu",6000]
+];
+
+const days = [
+  {
+    date:"9 juin",
+    base:"Tokyo / Kanda",
+    title:"Arrivée à Tokyo, installation et première soirée douce",
+    hotel:"Tosei Hotel Cocone Kanda",
+    intensity:"léger",
+    morning:["Arrivée au Japon et passage immigration / bagages.","Activer eSIM, Suica/Pasmo sur iPhone et retirer un peu de cash au 7-Eleven."],
+    noon:["Trajet aéroport → Kanda.","Déposer les bagages à l’hôtel ou check-in selon l’heure."],
+    afternoon:["Balade simple autour de Kanda / Tokyo Station / Marunouchi.","Passage rapide à un konbini pour prendre le rythme japonais."],
+    evening:["Dîner facile : Menya Kokoro, Ichiran ou CoCo Ichibanya selon l’énergie.","Petite promenade nocturne à Akihabara si vous n’êtes pas trop fatigués."],
+    food:["Menya Kokoro — ramen sans bouillon.","Ichiran — ramen simple et efficace.","CoCo Ichibanya Curry — pratique si fatigue du vol."],
+    bonus:["Tokyo Station Marunouchi côté briques rouges pour une première photo.","Kanda Myojin Shrine si vous voulez un premier sanctuaire calme proche d’Akihabara.","Petites ruelles de Kanda pour une ambiance salaryman / izakaya."],
+    transport:["Aéroport → Tokyo : Narita Express, Skyliner ou Keikyu/Monorail selon votre aéroport.","Budget transport local léger avec Suica."],
+    planb:"Ne surchargez pas cette journée. Le vrai objectif est de dormir correctement et de vous caler au fuseau.",
+    budget:{hotel:83.97, intercity:0, local:2000, activities:0, food:7000}
+  },
+  {
+    date:"10 juin",
+    base:"Tokyo Ouest",
+    title:"Shibuya, Harajuku, Meiji Jingu et Shibuya Sky",
+    hotel:"Tosei Hotel Cocone Kanda",
+    intensity:"moyen",
+    morning:["Meiji Jingu tôt le matin pour le côté traditionnel et paisible.","Takeshita Street et Harajuku pour boutiques, snacks et ambiance pop."],
+    noon:["Déjeuner autour de Harajuku ou Omotesando.","Pause café dans une petite rue d’Omotesando."],
+    afternoon:["Shibuya Crossing, Hachiko, boutiques et éventuellement Nintendo / Pokémon / PARCO.","Photobooth à Shibuya / Dogenzaka."],
+    evening:["Shibuya Sky au coucher du soleil, à réserver.","Dîner : Udon Shin ou Shogun Pizza selon envie."],
+    food:["Udon Shin — udon très connu, attente possible.","Shogun Pizza — option cool à Shibuya.","Izumo — unagi tamago rice bowl si vous le placez ce jour-là."],
+    bonus:["Cat Street entre Harajuku et Shibuya : meilleur que Takeshita pour flâner.","Miyashita Park rooftop : pause gratuite avec vue urbaine.","Nonbei Yokocho : mini-ruelles rétro près de Shibuya."],
+    transport:["Kanda → Harajuku / Shibuya en train.","Tout est faisable à pied entre Meiji Jingu, Harajuku, Omotesando et Shibuya."],
+    planb:"Si pluie : Shibuya PARCO, Nintendo Tokyo, Pokémon Center, cafés, shopping couvert.",
+    budget:{hotel:83.97, intercity:0, local:1800, activities:5000, food:9000}
+  },
+  {
+    date:"11 juin",
+    base:"Tokyo Est",
+    title:"Asakusa, Senso-ji, Ueno, Skytree et vieux Tokyo",
+    hotel:"Tosei Hotel Cocone Kanda",
+    intensity:"moyen",
+    morning:["Senso-ji tôt pour éviter la foule.","Nakamise-dori pour snacks et souvenirs traditionnels."],
+    noon:["Ueno Park et Ameyoko Market pour ambiance populaire.","Déjeuner simple autour d’Ueno."],
+    afternoon:["Tokyo Skytree ou Solamachi selon météo.","Option Sumida River Walk pour marcher vers Asakusa."],
+    evening:["Omoide Yokocho ou Golden Gai si vous voulez une soirée typique à Shinjuku.","Sinon dîner plus calme près de Kanda."],
+    food:["Hagesoba / Ramen Kokoro Ueno.","Sushiro Tokyo.","Chikura Meshi si envie de poisson."],
+    bonus:["Kappabashi Kitchen Street : couteaux, vaisselle, objets de cuisine japonais.","Hoppy Street à Asakusa : izakaya populaire.","Yanaka Ginza : quartier rétro, chats, petites échoppes."],
+    transport:["Kanda → Asakusa / Ueno / Skytree en métro et train local.","Prévoir la Suica."],
+    planb:"Si pluie : Tokyo National Museum, Solamachi, centres commerciaux de Ueno/Skytree.",
+    budget:{hotel:83.97, intercity:0, local:1800, activities:4200, food:8500}
+  },
+  {
+    date:"12 juin",
+    base:"Tokyo → Kyoto",
+    title:"Shinkansen vers Kyoto et première soirée à Shijo/Gion",
+    hotel:"Agora Kyoto Shijo",
+    intensity:"moyen",
+    morning:["Check-out Tokyo.","Shinkansen Tokyo → Kyoto, idéalement matinée."],
+    noon:["Arrivée Kyoto, déposer les bagages à Agora Kyoto Shijo.","Déjeuner simple près de Kyoto Station ou Shijo."],
+    afternoon:["Nishiki Market pour street food, souvenirs et ambiance locale.","Balade douce vers Pontocho."],
+    evening:["Gion en soirée, Hanamikoji, Shirakawa Lane.","Dîner : Gion Tanto si possible."],
+    food:["Gion Tanto — okonomiyaki.","Nishiki Market — street food.","Udon Shiki si vous voulez rester simple."],
+    bonus:["Pontocho Alley au coucher du soleil.","Shirakawa Lane : très photogénique et moins agressif que les grosses zones touristiques.","Yasaka Shrine de nuit, gratuit et beau."],
+    transport:["Tokyo → Kyoto en Shinkansen.","Kyoto Station → hôtel en métro/bus/taxi selon fatigue."],
+    planb:"Si fatigue du Shinkansen : garder uniquement Nishiki + Pontocho/Gion.",
+    budget:{hotel:56.65, intercity:28000, local:1600, activities:0, food:9000}
+  },
+  {
+    date:"13 juin",
+    base:"Kyoto Est",
+    title:"Fushimi Inari très tôt, thé et Higashiyama",
+    hotel:"Agora Kyoto Shijo",
+    intensity:"moyen",
+    morning:["Fushimi Inari très tôt pour éviter la foule.","Monter seulement jusqu’à un palier calme, pas besoin d’aller tout en haut."],
+    noon:["Vermillion Cafe près de Fushimi Inari.","Retour vers centre Kyoto."],
+    afternoon:["Kiyomizu-dera et ruelles Ninenzaka / Sannenzaka.","Cérémonie du thé si vous voulez une activité culturelle."],
+    evening:["Balade Gion / Yasaka / Maruyama Park.","Dîner Kyoto : Gyukatsu ou Udon Shiki."],
+    food:["Vermillion Cafe.","Gyukatsu Kyoto Katsugyu.","Udon Shiki."],
+    bonus:["Ishibe-koji Lane : petite rue ancienne très photogénique.","Kodai-ji environs : plus calme que Kiyomizu pur.","Yasaka Pagoda au matin ou en fin de journée."],
+    transport:["Kyoto bus/métro + train local vers Fushimi Inari.","Attention aux bus bondés : métro/train dès que possible."],
+    planb:"Si pluie : cérémonie du thé, cafés, Nishiki Market, boutiques couvertes.",
+    budget:{hotel:56.65, intercity:0, local:1800, activities:4000, food:9000}
+  },
+  {
+    date:"14 juin",
+    base:"Kyoto Ouest",
+    title:"Arashiyama, bambous, rivière et temples",
+    hotel:"Agora Kyoto Shijo",
+    intensity:"moyen",
+    morning:["Arashiyama Bamboo Grove très tôt.","Tenryu-ji ou balade jardin si vous aimez les temples."],
+    noon:["Déjeuner léger à Arashiyama.","Pause au bord de la rivière Katsura."],
+    afternoon:["Kinkaku-ji, Pavillon d’or.","Retour via centre Kyoto."],
+    evening:["Temps libre à Shijo / Kawaramachi.","Dîner : Sushi Ishimatsu ou Gion Tanto selon réservation."],
+    food:["Hirobun — nouilles froides, beau cadre, à vérifier/réserver si vous l’intégrez.","Sushi Ishimatsu.","Gion Tanto."],
+    bonus:["Okochi Sanso Villa : souvent moins citée, très belle promenade.","Kimono Forest à Arashiyama, joli le soir.","Saga-Toriimoto Preserved Street : ambiance ancienne, plus calme."],
+    transport:["Centre Kyoto → Arashiyama en train.","Arashiyama → Kinkaku-ji demande bus/taxi : à caler intelligemment."],
+    planb:"Si météo moyenne : garder Arashiyama + cafés, supprimer Kinkaku-ji si trop loin.",
+    budget:{hotel:56.65, intercity:0, local:2200, activities:3000, food:9500}
+  },
+  {
+    date:"15 juin",
+    base:"Nara depuis Kyoto",
+    title:"Excursion Nara : daims, Grand Bouddha et retour Kyoto",
+    hotel:"Agora Kyoto Shijo",
+    intensity:"moyen",
+    morning:["Train Kyoto → Nara.","Nara Park et daims."],
+    noon:["Todai-ji et Grand Bouddha.","Déjeuner à Nara-machi."],
+    afternoon:["Kasuga Taisha ou ruelles Nara-machi.","Retour Kyoto en fin d’après-midi."],
+    evening:["Dernière soirée Kyoto libre : Pontocho, Gion ou repos."],
+    food:["Gyukatsu Kyoto Katsugyu si pas encore fait.","Udon Shiki.","Petit resto local à Nara-machi."],
+    bonus:["Nigatsu-do : superbe vue sur Nara, moins connu que Todai-ji.","Isuien Garden si vous aimez les jardins.","Nara-machi : maisons anciennes, boutiques discrètes."],
+    transport:["Kyoto → Nara ± 45 min à 1 h.","Tout se fait beaucoup à pied à Nara."],
+    planb:"Si vous êtes fatigués : demi-journée Nara puis repos Kyoto.",
+    budget:{hotel:56.65, intercity:2400, local:1200, activities:3000, food:8500}
+  },
+  {
+    date:"16 juin",
+    base:"Kyoto → Osaka",
+    title:"Train rapide vers Osaka, Namba et Dotonbori",
+    hotel:"karaksa hotel grande Shin-Osaka Tower",
+    intensity:"moyen",
+    morning:["Check-out Kyoto.","Train local rapide Kyoto → Osaka / Shin-Osaka."],
+    noon:["Déposer les bagages à l’hôtel.","Déjeuner à Kuromon Market ou Namba."],
+    afternoon:["Dotonbori, Glico Sign, canal, Shinsaibashi.","America-mura pour ambiance street / culture jeune."],
+    evening:["Dotonbori de nuit.","Dîner : Salmon Labo Namba, Wagyu Idaten ou Uchida."],
+    food:["Salmon Labo Namba.","Wagyu Idaten.","Uchida Osaka."],
+    bonus:["Hozenji Yokocho : ruelle pavée magnifique près de Dotonbori.","Namba Yasaka Shrine : sanctuaire tête de lion, très photogénique.","Orange Street : boutiques, design, vêtements."],
+    transport:["Kyoto → Osaka en train rapide.","Métro Osaka pour Namba/Dotonbori."],
+    planb:"Si pluie : Shinsaibashi-suji, Namba Parks, centres commerciaux.",
+    budget:{hotel:61.90, intercity:1200, local:1600, activities:0, food:12000}
+  },
+  {
+    date:"17 juin",
+    base:"Osaka",
+    title:"Osaka Castle, Shinsekai, Umeda Sky ou USJ",
+    hotel:"karaksa hotel grande Shin-Osaka Tower",
+    intensity:"au choix",
+    morning:["Option A : Osaka Castle Park.","Option B : Universal Studios Japan si vous réservez et acceptez journée complète."],
+    noon:["Déjeuner simple selon zone.","Kuromon Market si pas fait la veille."],
+    afternoon:["Umeda Sky Building pour la vue.","Shinsekai pour ambiance rétro."],
+    evening:["Dotonbori ou Shinsekai de nuit.","Dîner : Shake Shack, wagyu ou street food."],
+    food:["Shake Shack Osaka.","Wagyu Idaten.","Uchida Osaka."],
+    bonus:["Tsutenkaku / Shinsekai pour photos rétro.","TeamLab Botanical Garden le soir si vous préférez une activité lumineuse.","Nakazakicho : cafés et petites boutiques vintage."],
+    transport:["Métro Osaka toute la journée.","Si USJ : prévoir trajet dédié et journée entière."],
+    planb:"Si vous choisissez USJ, supprimez Osaka Castle/Umeda pour ne pas courir.",
+    budget:{hotel:61.90, intercity:0, local:1800, activities:6000, food:11000}
+  },
+  {
+    date:"18 juin",
+    base:"Osaka → Hiroshima",
+    title:"Shinkansen vers Hiroshima et Mémorial de la Paix",
+    hotel:"KOKO HOTEL Hiroshima Ekimae",
+    intensity:"moyen",
+    morning:["Check-out Osaka.","Shinkansen Osaka → Hiroshima."],
+    noon:["Déposer les bagages à l’hôtel.","Déjeuner okonomiyaki Hiroshima si possible."],
+    afternoon:["Parc du Mémorial de la Paix.","Musée du Mémorial de la Paix."],
+    evening:["Balade Hondori / centre Hiroshima.","Dîner okonomiyaki ou izakaya local."],
+    food:["Okonomiyaki Hiroshima.","Petit izakaya local.","Konbini premium si fatigue."],
+    bonus:["Orizuru Tower pour une vue sur le dôme.","Shukkeien Garden si vous voulez un moment calme.","Hiroshima Castle extérieur si temps libre."],
+    transport:["Osaka → Hiroshima en Shinkansen.","Tram local à Hiroshima."],
+    planb:"La visite du musée est émotionnelle : gardez du temps calme après.",
+    budget:{hotel:52.53, intercity:22000, local:1600, activities:1200, food:9000}
+  },
+  {
+    date:"19 juin",
+    base:"Hiroshima",
+    title:"Journée souple Hiroshima, culture et respiration",
+    hotel:"KOKO HOTEL Hiroshima Ekimae",
+    intensity:"léger",
+    morning:["Shukkeien Garden pour une matinée calme.","Hiroshima Castle extérieur ou intérieur selon intérêt."],
+    noon:["Déjeuner local.","Pause café."],
+    afternoon:["Temps libre shopping, repos ou complément du Mémorial si pas terminé.","Préparer le sac pour Miyajima."],
+    evening:["Dîner tranquille Hiroshima.","Coucher tôt pour profiter de Miyajima le lendemain."],
+    food:["Okonomiyaki local.","Izakaya Hiroshima.","Street food Hondori."],
+    bonus:["Fukuromachi Elementary School Peace Museum, petit lieu moins connu.","Riverside walk au coucher du soleil.","Petites boutiques autour de Hondori."],
+    transport:["Tram local Hiroshima.","Peu de grands déplacements."],
+    planb:"Jour volontairement plus léger pour éviter l’épuisement à mi-voyage.",
+    budget:{hotel:52.53, intercity:0, local:1200, activities:1000, food:8500}
+  },
+  {
+    date:"20 juin",
+    base:"Hiroshima → Miyajima",
+    title:"Miyajima premium : torii flottant, ryokan et coucher de soleil",
+    hotel:"Miyajima Grand Hotel Arimoto",
+    intensity:"premium",
+    morning:["Train + ferry Hiroshima → Miyajima.","Déposer les bagages ou check-in selon horaire."],
+    noon:["Itsukushima Shrine et grand torii.","Déjeuner sur l’île."],
+    afternoon:["Balade dans les ruelles, daims, boutiques et front de mer.","Option Mont Misen si météo et énergie."],
+    evening:["Coucher de soleil sur le torii.","Profiter du Miyajima Grand Hotel Arimoto."],
+    food:["Street food Miyajima : huîtres, momiji manju, snacks locaux.","Repas hôtel si inclus/réservé.","Petit restaurant local sur l’île."],
+    bonus:["Daisho-in Temple : souvent adoré, plus spirituel et moins limité au torii.","Machiya Street : ruelle plus calme que la rue principale.","Torii de nuit : très beau quand les touristes repartent."],
+    transport:["Hiroshima → Miyajima : train + ferry.","Tout se fait à pied sur Miyajima."],
+    planb:"Si pluie : profiter davantage du ryokan, Daisho-in, boutiques et cafés.",
+    budget:{hotel:531.03, intercity:1600, local:800, activities:1000, food:12000}
+  },
+  {
+    date:"21 juin",
+    base:"Miyajima → Kanazawa",
+    title:"Long trajet vers Kanazawa, installation et soirée douce",
+    hotel:"SOKI Kanazawa",
+    intensity:"transport",
+    morning:["Petit-déjeuner / dernière balade Miyajima.","Ferry retour vers Hiroshima."],
+    noon:["Long trajet Hiroshima/Miyajima → Kanazawa.","Prévoir ekiben, snacks et pauses."],
+    afternoon:["Arrivée Kanazawa, check-in SOKI Kanazawa.","Repos."],
+    evening:["Petite balade Omicho Market / centre si énergie.","Dîner steak ou wagyu si réservation."],
+    food:["Steak Danshaku Kanazawa.","Hidden Gem Kanazawa.","Omicho Market selon horaires."],
+    bonus:["Oyama Shrine de nuit : jolie porte mêlant influences japonaises et occidentales.","Quartier Nagamachi si vous arrivez assez tôt.","SOKI Kanazawa est bien placé pour une soirée calme."],
+    transport:["Miyajima/Hiroshima → Kanazawa : longue distance, prévoir réservation.","Journée volontairement allégée après arrivée."],
+    planb:"Ne prévoyez rien d’indispensable ce soir-là. Le trajet est long.",
+    budget:{hotel:60.54, intercity:38000, local:1000, activities:0, food:11000}
+  },
+  {
+    date:"22 juin",
+    base:"Kanazawa",
+    title:"Kenrokuen, Higashi Chaya et vieux Japon raffiné",
+    hotel:"SOKI Kanazawa",
+    intensity:"moyen",
+    morning:["Kenrokuen Garden tôt.","Kanazawa Castle Park."],
+    noon:["Omicho Market pour déjeuner poisson / fruits de mer."],
+    afternoon:["Higashi Chaya District.","Boutiques artisanales : feuille d’or, céramique, wagashi."],
+    evening:["Nagamachi Samurai District ou dîner wagyu.","Onsen/bain à l’hôtel si disponible."],
+    food:["Steak Danshaku.","Hidden Gem Kanazawa.","Omicho Market."],
+    bonus:["Kazuemachi Chaya District : plus discret que Higashi Chaya.","D.T. Suzuki Museum : calme, minimaliste, très japonais.","Gold leaf ice cream : touristique mais fun à Kanazawa."],
+    transport:["Bus local ou marche selon météo.","Kanazawa se visite par zones compactes."],
+    planb:"Si pluie : musées, cafés, Omicho Market, boutiques artisanales couvertes.",
+    budget:{hotel:60.54, intercity:0, local:1200, activities:2500, food:12000}
+  },
+  {
+    date:"23 juin",
+    base:"Kanazawa → Hakone",
+    title:"Trajet vers Hakone, ryokan et onsen",
+    hotel:"Hakone Onsen Ryokan Yaeikan",
+    intensity:"transport + détente",
+    morning:["Check-out Kanazawa.","Train vers Odawara / Hakone."],
+    noon:["Déjeuner en trajet ou à Odawara.","Arrivée Hakone."],
+    afternoon:["Check-in au ryokan Yaeikan.","Profiter de l’onsen et de la chambre."],
+    evening:["Soirée ryokan, repos, bain chaud.","Petit-déjeuner uniquement inclus selon vos notes : prévoir dîner si non inclus."],
+    food:["Dîner proche ryokan ou à réserver.","Snacks/boissons avant arrivée car Hakone ferme tôt.","Petit-déjeuner ryokan inclus."],
+    bonus:["Tenseien / rues proches si vous voulez une petite balade.","Hakone Yuryo si vous voulez un autre bain public, mais pas nécessaire avec ryokan.","Photos yukata / ryokan pour souvenir."],
+    transport:["Kanazawa → Hakone/Odawara : longue distance.","Transfert local vers ryokan."],
+    planb:"Objectif détente. Ne chargez pas cette journée avec trop de visites.",
+    budget:{hotel:316.16, intercity:34000, local:1600, activities:0, food:9000}
+  },
+  {
+    date:"24 juin",
+    base:"Hakone → Tokyo / Asakusa",
+    title:"Hakone, vues Fuji si météo, retour Tokyo",
+    hotel:"HOTEL AMANEK Asakusa Sakurabashi",
+    intensity:"moyen",
+    morning:["Petit-déjeuner ryokan.","Si météo favorable : spot Fuji / lac / pont selon votre choix."],
+    noon:["Hakone → Tokyo via Odawara ou Romancecar.","Déjeuner en trajet."],
+    afternoon:["Check-in HOTEL AMANEK Asakusa Sakurabashi.","Balade Asakusa ou repos."],
+    evening:["Senso-ji de nuit ou Tokyo Skytree extérieur.","Dîner simple Asakusa/Ueno."],
+    food:["Sushiro Tokyo.","Hagesoba / Ramen Kokoro Ueno.","Chikura Meshi."],
+    bonus:["Senso-ji de nuit : beaucoup plus calme.","Sumida Park pour vue Skytree.","Kappabashi si pas encore fait."],
+    transport:["Hakone → Tokyo.","Asakusa en métro local."],
+    planb:"Si le Fuji est couvert, ne forcez pas : rentrez plus tôt à Tokyo pour récupérer.",
+    budget:{hotel:58.86, intercity:5000, local:1600, activities:0, food:8500}
+  },
+  {
+    date:"25 juin",
+    base:"Tokyo / Odaiba et TeamLab",
+    title:"TeamLab, Odaiba, Ginza ou Tsukiji",
+    hotel:"HOTEL AMANEK Asakusa Sakurabashi",
+    intensity:"moyen",
+    morning:["Tsukiji Fish Market pour petit-déjeuner / street food.","Ginza si vous voulez une touche premium."],
+    noon:["Déjeuner Tsukiji ou Ginza.","Transport vers TeamLab."],
+    afternoon:["TeamLab Planets ou Borderless selon réservation.","Odaiba / Toyosu selon localisation."],
+    evening:["Retour Asakusa ou dîner Tokyo.","Option Skytree / Solamachi si pas fait."],
+    food:["Tsukiji Fish Market.","Sushiro.","Menchirashi si vous voulez le placer ce jour."],
+    bonus:["Hamarikyu Gardens près de Tsukiji : très beau contraste jardin / buildings.","Toyosu Senkyaku Banrai si vous êtes dans la zone.","Ginza depachika : sous-sols food des grands magasins."],
+    transport:["Asakusa → Tsukiji / Toyosu / Odaiba.","Prévoir un peu plus de temps car Odaiba/Toyosu est excentré."],
+    planb:"Si pluie : TeamLab + centres commerciaux + depachika.",
+    budget:{hotel:58.86, intercity:0, local:2200, activities:8000, food:11000}
+  },
+  {
+    date:"26 juin",
+    base:"Tokyo Geek / Akihabara",
+    title:"Akihabara, shopping geek, Ueno et achats ciblés",
+    hotel:"HOTEL AMANEK Asakusa Sakurabashi",
+    intensity:"moyen",
+    morning:["Akihabara : Yodobashi, figurines, gaming, électronique.","Passage Gachapon / arcades."],
+    noon:["Déjeuner ramen ou curry.","Pause café."],
+    afternoon:["Ueno / Ameyoko ou retour Asakusa selon énergie.","Shopping cosmétiques, skincare, chaussures."],
+    evening:["Golden Gai / Omoide Yokocho si pas encore fait.","Dernière grosse soirée Tokyo au choix."],
+    food:["Menya Kokoro.","Rokurinsha.","CoCo Ichibanya."],
+    bonus:["2k540 Aki-Oka Artisan : boutiques artisanales sous les rails, moins connu.","Kanda Myojin : sanctuaire lié aussi à la pop culture.","Radio Kaikan : incontournable geek."],
+    transport:["Asakusa/Kanda/Akihabara/Ueno très faciles en train/métro.","Limiter les achats lourds avant la fin."],
+    planb:"Si pluie : Akihabara est parfait, beaucoup d’intérieur.",
+    budget:{hotel:58.86, intercity:0, local:1600, activities:2000, food:9000}
+  },
+  {
+    date:"27 juin",
+    base:"Kamakura depuis Tokyo",
+    title:"Journée Kamakura, temples, mer et café devant le train",
+    hotel:"HOTEL AMANEK Asakusa Sakurabashi",
+    intensity:"moyen",
+    morning:["Train Tokyo → Kamakura.","Cafe Yoridokoro pour breakfast devant le train si possible."],
+    noon:["Hasedera ou Kotoku-in Grand Bouddha.","Déjeuner local."],
+    afternoon:["Balade vers la mer / Enoshima si énergie.","Retour Tokyo fin d’après-midi."],
+    evening:["Dernier dîner Tokyo libre.","Préparer valises et achats retour."],
+    food:["Cafe Yoridokoro.","Petit resto local Kamakura.","Dernier ramen ou sushi à Tokyo."],
+    bonus:["Hokokuji Bamboo Temple : petit temple bambou, plus calme que Kyoto.","Komachi-dori : snacks et souvenirs.","Inamuragasaki Park : vue mer/Fuji si météo parfaite."],
+    transport:["Tokyo → Kamakura ± 1h.","Sur place : Enoden ou marche selon programme."],
+    planb:"Si météo mauvaise : remplacer Kamakura par shopping final Tokyo / cafés / musées.",
+    budget:{hotel:58.86, intercity:4000, local:1200, activities:2000, food:10000}
+  },
+  {
+    date:"28 juin",
+    base:"Tokyo → vol retour",
+    title:"Derniers achats, valises et départ",
+    hotel:"Retour",
+    intensity:"léger",
+    morning:["Check-out.","Derniers achats proches Asakusa / Ueno / Tokyo Station selon horaire du vol."],
+    noon:["Repas simple avant aéroport.","Vérifier temps de trajet vers l’aéroport."],
+    afternoon:["Trajet vers aéroport.","Garder marge large pour bagages et formalités."],
+    evening:["Vol retour."],
+    food:["Konbini premium.","Ramen aéroport si envie.","Derniers snacks japonais à ramener."],
+    bonus:["Tokyo Station Character Street si vous passez par Tokyo Station.","Derniers gachapon à l’aéroport.","Acheter KitKat / snacks uniquement à la fin pour éviter de les transporter."],
+    transport:["Tokyo → aéroport selon Narita/Haneda.","Prévoir large."],
+    planb:"Aucune grosse activité ce jour-là. Priorité : ne pas rater le vol.",
+    budget:{hotel:0, intercity:6000, local:1000, activities:0, food:7000}
+  }
+];
+
+const shopping = [
+  "Don Quijote : cosmétiques, snacks, souvenirs, gadgets.",
+  "Daikoku Drug : pharmacie/cosmétiques.",
+  "Matsumoto Kiyoshi : skincare, Fino, produits japonais.",
+  "ABC Mart : chaussures, New Balance.",
+  "Pokémon Center : Tokyo, Kyoto ou Osaka.",
+  "Harajuku : vêtements, fripes, boutiques pop.",
+  "Tsukiji Market : food souvenirs, mochi, snacks.",
+  "Photobooth : Shibuya / Dogenzaka.",
+  "Yodobashi Akiba : électronique, photo, gadgets.",
+  "Adidas : personnalisation t-shirt.",
+  "Kicks Lab : sneakers.",
+  "Atmos : sneakers."
+];
+
+const checklist = [
+  "Installer Suica/Pasmo sur iPhone.",
+  "Installer eSIM avant départ : Airalo, Ubigi, Saily ou autre.",
+  "Retirer du cash en JPY au 7-Eleven, sans conversion dynamique.",
+  "Prévoir adaptateur type A.",
+  "Réserver Shibuya Sky, TeamLab, DisneySea et USJ si retenus.",
+  "Utiliser SmartEX pour les Shinkansen Tokaido/Sanyo/Kyushu.",
+  "Faire captures d’écran de toutes les réservations.",
+  "Prévoir petits billets/pièces pour temples, snacks et marchés.",
+  "Vérifier la taille des valises pour le Shinkansen.",
+  "Mettre les hôtels dans Google Maps hors connexion."
+];
+
+const dayTabs = days.map((d, i) => J${i + 1});
+const tabs = ["Accueil", ...dayTabs, "Budget", "Hôtels", "Trains", "Restaurants", "Shopping", "Checklist", "Kinosaki option"];
+let active = "J1";
+
+const euro = n => new Intl.NumberFormat("fr-BE",{style:"currency",currency:"EUR"}).format(n);
+const yen = n => new Intl.NumberFormat("fr-FR").format(Math.round(n)) + " ¥";
+const y2e = n => n / RATE;
+const mapUrl = q => "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(q);
+
+function save(k,v){localStorage.setItem("jp-" + k, JSON.stringify(v))}
+function load(k){try{return JSON.parse(localStorage.getItem("jp-" + k)) || false}catch(e){return false}}
+function check(id,label){return `<label class="check"><input type="checkbox" ${load(id) ? "checked" : ""} onchange="save('${id}',this.checked)"><span>${label}</span></label>`}
+function maps(q,label="Maps"){return `<a class="map" target="_blank" href="${mapUrl(q)}">📍 ${label}</a>`}
+
+function dayTotal(d){
+  const b = d.budget;
+  return (b.hotel || 0) + y2e(((b.intercity||0)+(b.local||0)+(b.activities||0)+(b.food||0))*2);
+}
+
+function renderTabs(){
+  document.getElementById("tabs").innerHTML = tabs.map(t =>
+    <button class="tab ${t===active ? "active" : ""}" onclick="active='${t}';render()">${t}</button>
+  ).join("");
+}
+
+function section(title,emoji,items,prefix,di){
+  return <div class="section"><h3>${emoji} ${title}</h3>${items.map((x,i)=>check(`${di}-${prefix}-${i},x)).join("")}</div>`;
+}
+
+function accueil(){
+  const hotelTotal = hotels.reduce((s,h)=>s+h.eur,0);
+  const trainTotal = trains.reduce((s,t)=>s+t.yen*2,0);
+  const appTotal = days.reduce((s,d)=>s+dayTotal(d),0);
+
+  return `
+  <div class="grid">
+    <div class="card">
+      <h2>Résumé du voyage</h2>
+      <p><span class="pill">9–28 juin</span><span class="pill">19 nuits</span><span class="pill">2 personnes</span><span class="pill">1 € ≈ ${RATE} ¥</span></p>
+      <p>Trajet principal : Tokyo → Kyoto → Osaka → Hiroshima → Miyajima → Kanazawa → Hakone → Tokyo.</p>
+      <p class="muted">Kinosaki Onsen reste en option secondaire, car il casse beaucoup le rythme entre Miyajima et Kanazawa.</p>
+    </div>
+    <div class="card">
+      <h2>Budget rapide</h2>
+      <p>Hôtels confirmés : <span class="money">${euro(hotelTotal)}</span></p>
+      <p>Trains principaux estimés : <span class="money">${euro(y2e(trainTotal))}</span></p>
+      <p>Total app indicatif : <span class="money">${euro(appTotal)}</span></p>
+      <p class="muted">Hors billets d’avion, gros shopping, extras, taxis et imprévus.</p>
+    </div>
+    <div class="card warn">
+      <h2>Logique d’optimisation</h2>
+      <p>Chaque journée est organisée pour éviter de traverser la ville inutilement. Les journées plus lourdes sont alternées avec des journées plus libres pour garder du plaisir.</p>
+    </div>
+  </div>`;
+}
+
+function dayCard(d, di){
+  return `
+  <article class="card day">
+    <div>
+      <span class="pill">Jour ${di+1}</span>
+      <span class="pill">${d.date}</span>
+      <span class="pill">${d.base}</span>
+      <span class="pill">${d.intensity}</span>
+    </div>
+    <h2>${d.title}</h2>
+
+    ${section("Matin","🌅",d.morning,"morning",di)}
+    ${section("Midi","🍱",d.noon,"noon",di)}
+    ${section("Après-midi","🎯",d.afternoon,"afternoon",di)}
+    ${section("Soir","🌙",d.evening,"evening",di)}
+    ${section("Restaurants / nourriture","🍜",d.food,"food",di)}
+
+    <div class="section">
+      <h3>🏨 Hôtel</h3>
+      ${check(${di}-hotel,d.hotel)}
+      ${maps(d.hotel,"Hôtel")}
+    </div>
+
+    ${section("Spots cachés / photos / petites découvertes","💎",d.bonus,"bonus",di)}
+    ${section("Transport du jour","🚆",d.transport,"transport",di)}
+
+    <div class="section">
+      <h3>🌧️ Plan B / temps libre</h3>
+      <p class="muted">${d.planb}</p>
+    </div>
+
+    <div class="section">
+      <h3>💴 Budget point par point — pour 2 personnes</h3>
+      <table>
+        <tr><td>Hôtel proratisé</td><td class="money">${euro(d.budget.hotel || 0)}</td></tr>
+        <tr><td>Train longue distance</td><td>${yen((d.budget.intercity||0)*2)} / ${euro(y2e((d.budget.intercity||0)*2))}</td></tr>
+        <tr><td>Transport local</td><td>${yen((d.budget.local||0)*2)} / ${euro(y2e((d.budget.local||0)*2))}</td></tr>
+        <tr><td>Activités</td><td>${yen((d.budget.activities||0)*2)} / ${euro(y2e((d.budget.activities||0)*2))}</td></tr>
+        <tr><td>Repas estimés</td><td>${yen((d.budget.food||0)*2)} / ${euro(y2e((d.budget.food||0)*2))}</td></tr>
+        <tr><td><b>Total jour</b></td><td class="money">${euro(dayTotal(d))}</td></tr>
+      </table>
+    </div>
+
+    <div class="section">
+      <h3>📍 Liens Google Maps rapides</h3>
+      ${[d.hotel,d.base,...d.morning.slice(0,2),...d.afternoon.slice(0,2),...d.food.slice(0,2)].map(x=>maps(x,x.length>28?x.slice(0,28)+"…":x)).join("")}
+    </div>
+  </article>`;
+}
+
+function itinerary(){
+  return days.map((d,di)=>dayCard(d,di)).join("");
+}
+
+function budget(){
+  const hotelTotal = hotels.reduce((s,h)=>s+h.eur,0);
+  const trainTotal = trains.reduce((s,t)=>s+t.yen*2,0);
+  const total = days.reduce((s,d)=>s+dayTotal(d),0);
+
+  return `
+  <div class="card">
+    <h2>Budget global indicatif</h2>
+    <p class="total">${euro(total)}</p>
+    <p class="muted">Pour 2 personnes. Les hôtels sont exacts depuis Booking. Les restaurants, activités et trains sont des estimations prudentes.</p>
+  </div>
+
+  <div class="grid">
+    <div class="card"><h3>Hôtels</h3><p class="money">${euro(hotelTotal)}</p></div>
+    <div class="card"><h3>Trains principaux</h3><p class="money">${euro(y2e(trainTotal))}</p><p class="muted">${yen(trainTotal)} pour 2.</p></div>
+    <div class="card"><h3>Cash conseillé</h3><p>Prévoir progressivement <span class="money">60 000–90 000 ¥</span> pour snacks, temples, marchés et petits restos.</p></div>
+  </div>
+
+  <div class="card">
+    <h2>Détail par jour</h2>
+    <table>
+      <tr><th>Jour</th><th>Base</th><th>Hôtel</th><th>Train</th><th>Local</th><th>Activités</th><th>Food</th><th>Total</th></tr>
+      ${days.map((d,i)=>`
+      <tr>
+        <td>J${i+1}<br>${d.date}</td>
+        <td>${d.base}</td>
+        <td>${euro(d.budget.hotel||0)}</td>
+        <td>${euro(y2e((d.budget.intercity||0)*2))}</td>
+        <td>${euro(y2e((d.budget.local||0)*2))}</td>
+        <td>${euro(y2e((d.budget.activities||0)*2))}</td>
+        <td>${euro(y2e((d.budget.food||0)*2))}</td>
+        <td class="money">${euro(dayTotal(d))}</td>
+      </tr>`).join("")}
+    </table>
+  </div>`;
+}
+
+function hotelView(){
+  const total = hotels.reduce((s,h)=>s+h.eur,0);
+  return `
+  <div class="card">
+    <h2>Hôtels confirmés Booking</h2>
+    <p>Total : <span class="money">${euro(total)}</span> — moyenne : <span class="money">${euro(total/19)} / nuit</span></p>
+    <table>
+      <tr><th>Dates</th><th>Ville</th><th>Hôtel</th><th>Prix total</th><th>Prix / nuit</th><th>Maps</th></tr>
+      ${hotels.map(h=>`
+      <tr>
+        <td>${h.dates}</td>
+        <td>${h.city}</td>
+        <td><b>${h.name}</b><br><span class="muted">${h.note||""}</span></td>
+        <td class="money">${euro(h.eur)}</td>
+        <td>${euro(h.eur/h.nights)}</td>
+        <td>${maps(h.name,"Maps")}</td>
+      </tr>`).join("")}
+    </table>
+  </div>`;
+}
+
+function trainView(){
+  return `
+  <div class="card">
+    <h2>Trains et trajets entre villes</h2>
+    <table>
+      <tr><th>Date</th><th>Trajet</th><th>Option</th><th>Durée</th><th>Prix / pers.</th><th>Pour 2</th></tr>
+      ${trains.map(t=>`
+      <tr>
+        <td>${t.date}</td>
+        <td><b>${t.route}</b></td>
+        <td>${t.option}</td>
+        <td>${t.duration}</td>
+        <td>${yen(t.yen)}<br>${euro(y2e(t.yen))}</td>
+        <td class="money">${euro(y2e(t.yen*2))}</td>
+      </tr>`).join("")}
+    </table>
+    <p class="muted">Suica/Pasmo pour métro, bus et petits trajets. SmartEX conseillé pour les grands Shinkansen.</p>
+  </div>`;
+}
+
+function restoView(){
+  return `
+  <div class="card">
+    <h2>Restaurants repérés</h2>
+    <table>
+      <tr><th>#</th><th>Restaurant</th><th>Ville</th><th>Type</th><th>Budget / pers.</th><th>Maps</th></tr>
+      ${restaurants.map((r,i)=>`
+      <tr>
+        <td>${i+1}</td>
+        <td><b>${r[0]}</b></td>
+        <td>${r[1]}</td>
+        <td>${r[2]}</td>
+        <td>${yen(r[3])}<br>${euro(y2e(r[3]))}</td>
+        <td>${maps(r[0] + " " + r[1],"Maps")}</td>
+      </tr>`).join("")}
+    </table>
+    <p class="muted">Prix indicatifs. Les restaurants wagyu, sushi premium et omakase peuvent varier fortement selon menu et réservation.</p>
+  </div>`;
+}
+
+function shoppingView(){
+  return <div class="grid">${shopping.map((x,i)=>
+    <div class="card">
+      ${check("shop-"+i,x)}
+      ${maps(x.split(":")[0],"Maps")}
+    </div>`).join("")}</div>`;
+}
+
+function checklistView(){
+  return <div class="grid">${checklist.map((x,i)=>
+    <div class="card">${check("check-"+i,x)}</div>`).join("")}</div>`;
+}
+
+function kinosakiView(){
+  return `
+  <div class="card warn">
+    <h2>Kinosaki Onsen — option secondaire</h2>
+    <p>Je ne l’intègre pas dans le trajet principal, car vous avez déjà deux nuits premium fortes : Miyajima Grand Hotel Arimoto et Hakone Onsen Ryokan Yaeikan.</p>
+    ${check("kino-1","À ajouter uniquement si vous voulez absolument une vraie ville onsen traditionnelle avec balade en yukata entre plusieurs bains publics.")}
+    ${check("kino-2","Accepter de sacrifier du temps à Kanazawa ou Tokyo, car le détour est lourd logistiquement.")}
+    <p><b>Conseil :</b> gardez Hakone pour l’expérience onsen et utilisez le temps gagné pour mieux profiter de Kanazawa et Tokyo final.</p>
+    ${maps("Kinosaki Onsen Japan","Voir Kinosaki")}
+  </div>`;
+}
+
+function render(){
+  renderTabs();
+
+  if(active.startsWith("J")){
+    const dayNumber = parseInt(active.replace("J",""), 10);
+    const index = dayNumber - 1;
+    document.getElementById("app").innerHTML = dayCard(days[index], index);
+    window.scrollTo(0,0);
+    return;
+  }
+
+  const views = {
+    "Accueil":accueil,
+    "Budget":budget,
+    "Hôtels":hotelView,
+    "Trains":trainView,
+    "Restaurants":restoView,
+    "Shopping":shoppingView,
+    "Checklist":checklistView,
+    "Kinosaki option":kinosakiView
+  };
+
+  document.getElementById("app").innerHTML = views[active]();
+  window.scrollTo(0,0);
+}
+
+function resetProgress(){
+  if(confirm("Tout décocher ?")){
+    Object.keys(localStorage).filter(k=>k.startsWith("jp-")).forEach(k=>localStorage.removeItem(k));
+    render();
+  }
+}
+
+render();
+</script>
+</body>
+</html>
